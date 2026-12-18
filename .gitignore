@@ -1,0 +1,86 @@
+# .gitignore raíz
+# Este archivo rige el versionado para TODO el proyecto.
+# Cada subproyecto (backend, frontend) puede tener su propio .gitignore
+# para reglas específicas, pero este cubre lo común.
+
+# ------------------------------------------------------------------
+# Node.js (aplicado a cualquier nivel del árbol)
+# ------------------------------------------------------------------
+node_modules/
+*.log
+npm-debug.log*
+yarn-error.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ------------------------------------------------------------------
+# Salidas compiladas / artefactos de build
+# ------------------------------------------------------------------
+dist/
+build/
+out-tsc/
+tmp/
+bazel-out/
+.angular/          # caché del builder de Angular (frontend/.angular)
+
+# ------------------------------------------------------------------
+# Cache y datos efímeros
+# ------------------------------------------------------------------
+.sass-cache/
+coverage/
+*.tsbuildinfo      # ficheros incrementales de TypeScript (tsc --build)
+__screenshots__/   # capturas de pruebas visuales
+testem.log
+libpeerconnection.log
+
+# ------------------------------------------------------------------
+# Variables de entorno y secretos (NUNCA comitear)
+# ------------------------------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.*.env
+var/mail/          # MailTransport "file" en NestJS (desarrollo)
+
+# ------------------------------------------------------------------
+# IDEs y editores
+# ------------------------------------------------------------------
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-project
+*.sublime-workspace
+.history/          # local history de VS Code
+.cursor/
+.windsurf/
+
+# ------------------------------------------------------------------
+# Sistema operativo
+# ------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------------------------------------------
+# Docker (volúmenes locales, si se mapean al proyecto)
+# ------------------------------------------------------------------
+pgdata/
+postgres_data/
+
+# ------------------------------------------------------------------
+# Miscelánea
+# ------------------------------------------------------------------
+*.bak
+*.swp
+*.tmp
+.npm
+.eslintcache
+.rollup.cache
+.parcel-cache
