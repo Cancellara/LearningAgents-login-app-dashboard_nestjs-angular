@@ -1,0 +1,93 @@
+<div class="dashboard-layout">
+  <header class="dashboard-header">
+    <div class="header-left">
+      <h1>Dashboard</h1>
+    </div>
+    <div class="header-right">
+      <span class="user-greeting">Hello, {{ user?.name }}</span>
+      <button class="btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main class="dashboard-content">
+    @if (dashboardData$ | async; as data) {
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon users">👥</div>
+          <div class="stat-info">
+            <span class="stat-value">{{ data.stats.totalUsers }}</span>
+            <span class="stat-label">Total Users</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon projects">📁</div>
+          <div class="stat-info">
+            <span class="stat-value">{{ data.stats.activeProjects }}</span>
+            <span class="stat-label">Active Projects</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pending">⏳</div>
+          <div class="stat-info">
+            <span class="stat-value">{{ data.stats.pendingTasks }}</span>
+            <span class="stat-label">Pending Tasks</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon completed">✅</div>
+          <div class="stat-info">
+            <span class="stat-value">{{ data.stats.completedTasks }}</span>
+            <span class="stat-label">Completed Tasks</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="profile-section">
+        <h2>Your Profile</h2>
+        <div class="profile-card">
+          <div class="profile-row">
+            <span class="profile-label">Name</span>
+            <span class="profile-value">{{ data.user.name }}</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email</span>
+            <span class="profile-value">{{ data.user.email }}</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Roles</span>
+            <span class="profile-value">
+              @for (role of data.user.roles; track role) {
+                <span class="role-badge">{{ role }}</span>
+              }
+            </span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email Verified</span>
+            <span class="profile-value">
+              <span class="badge" [class.verified]="data.user.emailVerified" [class.unverified]="!data.user.emailVerified">
+                {{ data.user.emailVerified ? 'Yes' : 'No' }}
+              </span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="activity-section">
+        <h2>Recent Activity</h2>
+        <div class="activity-list">
+          @for (activity of data.recentActivity; track activity.id) {
+            <div class="activity-item">
+              <div class="activity-dot"></div>
+              <div class="activity-content">
+                <span class="activity-action">{{ activity.action }}</span>
+                <span class="activity-time">{{ activity.timestamp | date:'medium' }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    } @else {
+      <div class="loading">Loading dashboard...</div>
+    }
+  </main>
+</div>
