@@ -21,18 +21,27 @@ build/
 out-tsc/
 tmp/
 bazel-out/
-.angular/          # caché del builder de Angular (frontend/.angular)
+
+# caché del builder de Angular (frontend/.angular)
+.angular/
 
 # ------------------------------------------------------------------
 # Cache y datos efímeros
 # ------------------------------------------------------------------
 .sass-cache/
 coverage/
-*.tsbuildinfo      # ficheros incrementales de TypeScript (tsc --build)
-__screenshots__/   # capturas de pruebas visuales
+
+# ficheros incrementales de TypeScript (tsc --build)
+*.tsbuildinfo
+
+# capturas de pruebas visuales
+__screenshots__/
+
 testem.log
 libpeerconnection.log
-logs/              # directorios de logs generados en ejecución
+
+# directorios de logs generados en ejecución
+logs/
 
 # ------------------------------------------------------------------
 # Variables de entorno y secretos (NUNCA comitear)
@@ -41,7 +50,9 @@ logs/              # directorios de logs generados en ejecución
 .env.local
 .env.*.local
 .env.*.env
-var/mail/          # MailTransport "file" en NestJS (desarrollo)
+
+# MailTransport "file" de @nestjs/mail (desarrollo)
+var/mail/
 
 # ------------------------------------------------------------------
 # IDEs y editores
@@ -54,7 +65,9 @@ var/mail/          # MailTransport "file" en NestJS (desarrollo)
 .settings/
 *.sublime-project
 *.sublime-workspace
-.history/          # local history de VS Code
+
+# local history de VS Code
+.history/
 .cursor/
 .windsurf/
 

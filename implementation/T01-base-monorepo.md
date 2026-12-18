@@ -75,3 +75,26 @@ Reactivar tu otro proyecto si lo necesitas: `docker start teams_database` (pero 
 3. **Las imágenes Docker cambian entre versiones mayores**: `postgres:18` introdujo una nueva estructura de directorios (datos por versión bajo `/var/lib/postgresql`) para hacer los upgrades de versión más seguros con `pg_upgrade --link`. Por eso el mount clásico `/var/lib/postgresql/data` ya no vale con 18+. Lección: al fijar una imagen concreta (`postgres:18-alpine`, no `postgres:alpine`), el comportamiento es reproducible, y cuando una herramienta cambia, su error te dice exactamente cómo adaptarte.
 4. **Diagnóstico ordenado de infra**: primero ver *quién* ocupa el recurso (`docker ps -a`, `netstat`), luego los *logs* del contenedor (`docker logs`) — casi siempre el mensaje de error contiene la solución documentada (en este caso, enlazaba al PR de la imagen oficial).
 5. **`pg_isready`**: la herramienta estándar de PostgreSQL para sondear disponibilidad. Devuelve 0 cuando la BD acepta conexiones; es lo que usan los healthchecks de Docker y lo que usará el backend de T05 para saber si puede correr migraciones.
+
+---
+
+## Corrección post-auditoría · H1 (18/12/2026)
+
+La auditoría (`testing/T01-base-monorepo.md`) rechazó la tarea por un defecto en `.gitignore`: **los comentarios con `#` solo son válidos si inician la línea** — un `#` en mitad de la línea pasa a formar parte del patrón, así que 6 patrones estaban rotos (`.angular/`, `*.tsbuildinfo`, `__screenshots__/`, `logs/`, `var/mail/`, `.history/`) y `backend/tsconfig.build.tsbuildinfo` había quedado trackeado (la limpieza `git rm --cached .` + `git add .` lo re-añadió porque el patrón no matcheaba).
+
+### Qué se hizo
+
+1. `.gitignore`: los 6 comentarios inline se movieron a su propia línea, dejando los patrones limpios (`.angular/`, `*.tsbuildinfo`, `__screenshots__/`, `logs/`, `var/mail/`, `.history/`).
+2. `git rm --cached backend/tsconfig.build.tsbuildinfo` — des-trackeado el fichero de build (queda staged para tu commit; el fichero sigue en disco).
+
+### Verificación (todas en verde)
+
+| Comando | Resultado |
+|---|---|
+| `git check-ignore -v backend/tsconfig.build.tsbuildinfo "frontend/.angular/cache/x" "logs/data.bin" "var/mail/x" "__screenshots__/x.png" ".history/x.md"` | ✅ los 6 matchean sus reglas (`*.tsbuildinfo`, `.angular/`, `logs/`, `var/mail/`, `__screenshots__/`, `.history/`) |
+| `git ls-files -ci --exclude-from=.gitignore` | ✅ 0 ficheros trackeados-ignorados |
+| `git ls-files \| findstr tsbuildinfo` | ✅ 0 resultados |
+
+### Aprendizaje adicional
+
+Cuando el patrón no matchea, `git add .` **re-añade** lo que la limpieza había quitado: la verificación (`git check-ignore -v`) debe hacerse **después** de cada cambio en `.gitignore`, no confiar en que "se ve bien". Los comentarios en `.gitignore` siempre en su propia línea.
