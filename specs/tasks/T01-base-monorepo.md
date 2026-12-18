@@ -21,7 +21,7 @@ Preparar la raíz del proyecto: repositorio git inicializado, `docker-compose.ym
 
 ## Diseño
 - **Ficheros creados/modificados**:
-  - `/docker-compose.yml` (raíz) — servicio `postgres`: `image: postgres:18-alpine`, `environment` (POSTGRES_USER `login_app`, POSTGRES_PASSWORD `login_app_dev`, POSTGRES_DB `login_app`), `ports: 5432:5432`, `volumes: login_app_pgdata:/var/lib/postgresql/data`, `healthcheck: pg_isready -U login_app -d login_app` con `interval: 5s`, `retries: 10`.
+  - `/docker-compose.yml` (raíz) — servicio `postgres`: `image: postgres:18-alpine`, `environment` (POSTGRES_USER `login_app`, POSTGRES_PASSWORD `login_app_dev`, POSTGRES_DB `login_app`), `ports: 5432:5432`, `volumes: login_app_pgdata:/var/lib/postgresql` *(ajustado durante la implementación: la imagen postgres 18+ ya no admite el mount clásico `/var/lib/postgresql/data`; ver `implementation/T01-base-monorepo.md`)*, `healthcheck: pg_isready -U login_app -d login_app` con `interval: 5s`, `retries: 10`.
   - `/.gitignore` (raíz) — según requisito 3. Los `.gitignore` específicos de backend/frontend se heredan de este.
   - `/README.md` (raíz) — reemplazo del actual (en castellano): título, stack previsto, estructura de carpetas prevista, enlace a `specs/tasks/INDEX.md`, nota «guía de arranque completa llegará en T23».
 - **Comandos de verificación**: `docker compose up -d && docker compose ps` (estado `healthy`); `docker compose exec postgres psql -U login_app -d login_app -c "SELECT 1"` responde `1`.

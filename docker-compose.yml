@@ -1,0 +1,58 @@
+# docker-compose.yml — Infraestructura local del proyecto (T01)
+#
+# Este archivo levanta la única pieza de infraestructura que el proyecto
+# necesita para desarrollar: la base de datos PostgreSQL.
+#
+# Uso:
+#   docker compose up -d        # arranca PostgreSQL en segundo plano
+#   docker compose ps           # comprueba el estado (debe aparecer "healthy")
+#   docker compose down         # detiene el contenedor (conserva los datos)
+#   docker compose down -v      # DETIENE Y BORRA los datos (destructivo)
+#
+# El backend NestJS (T05+) se conectará a esta base de datos usando la
+# cadena de conexión: postgres://login_app:login_app_dev@localhost:5432/login_app
+# (ver .env.example del backend).
+
+services:
+  # --- PostgreSQL: base de datos principal del proyecto -------------------
+  postgres:
+    # Imagen oficial de PostgreSQL 18 en variante Alpine (ligera).
+    # La variante -alpine reduce el tamaño de la imagen a ~1/10 de la normal.
+    image: postgres:18-alpine
+    # Nombre fijo del contenedor para referenciarlo fácilmente.
+    container_name: login-app-postgres
+    # Variables de entorno que la imagen de PostgreSQL usa en el primer
+    # arranque para crear el usuario y la base de datos.
+    # IMPORTANTE: credenciales solo para desarrollo local, nunca producción.
+    environment:
+      POSTGRES_USER: login_app        # usuario del proyecto
+      POSTGRES_PASSWORD: login_app_dev  # contraseña de desarrollo
+      POSTGRES_DB: login_app          # base de datos creada al inicio
+    # Publica el puerto 5432 (puerto por defecto de PostgreSQL) en localhost
+    # para que el backend corriendo en el host se pueda conectar.
+    ports:
+      - "5432:5432"
+    # Volumen nombrado: los datos de la BD sobreviven al reinicio del
+    # contenedor (docker compose down) pero no a `down -v` (que lo borra).
+    #
+    # NOTA TÉCNICA (postgres 18+): desde PostgreSQL 18 la imagen oficial
+    # cambió la ruta: el mount debe apuntar a /var/lib/postgresql (sin
+    # /data) y la imagen coloca los datos en /var/lib/postgresql/18/docker.
+    # Así los futuros upgrades de versión pueden usar `pg_upgrade --link`
+    # sin límites de punto de montaje. (Ajuste documentado en el informe T01).
+    volumes:
+      - login_app_pgdata:/var/lib/postgresql
+    # Healthcheck: Docker comprueba periódicamente si la BD está lista.
+    # `pg_isready` es la herramienta estándar para sondear PostgreSQL:
+    # devuelve 0 (OK) cuando acepta conexiones.
+    # El backend puede así esperar a que la BD esté "healthy" antes de
+    # ejecutar migraciones (útil en T05+).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U login_app -d login_app"]
+      interval: 5s      # comprobar cada 5 segundos
+      timeout: 3s       # cada sondeo tarda como máximo 3s
+      retries: 10       # hasta 10 intentos antes de marcarlo "unhealthy"
+
+# Volúmenes nombrados que Docker gestiona (sobreviven a `docker compose down`).
+volumes:
+  login_app_pgdata:

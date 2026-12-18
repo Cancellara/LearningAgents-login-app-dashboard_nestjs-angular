@@ -1,154 +1,48 @@
-# Login App Dashboard — NestJS + Angular
+# Login App Dashboard — NestJS + Angular + PostgreSQL
 
-Full-stack login application with a dashboard, built with **NestJS** (backend) and **Angular** (frontend).
+Proyecto full-stack de **aprendizaje**: una app con home público (pizarra de 4 gráficos), autenticación con JWT (login/registro/recuperación de contraseña, roles `user`/`admin`) y zona privada con dashboards accesibles desde un menú lateral.
 
-## Features
+> ⚠️ **Este README es un stub provisional** (creado en la tarea T01). La guía completa de arranque, credenciales demo y troubleshooting llegarán con la tarea **T23 · Documentación final**.
 
-### Backend (NestJS)
-- ✅ User registration with password hashing (scrypt via `@nestjs/authentication`)
-- ✅ JWT-based authentication (access tokens + refresh tokens)
-- ✅ Protected dashboard endpoint
-- ✅ CORS enabled for Angular dev server
-- ✅ Input validation with Zod schemas
-- ✅ In-memory user store (easily replaceable with a real database)
+## Stack
 
-### Frontend (Angular)
-- ✅ Login page with form validation
-- ✅ Registration page with form validation
-- ✅ Protected dashboard with auth guard
-- ✅ JWT HTTP interceptor (attaches tokens to API requests)
-- ✅ Lazy-loaded route components
-- ✅ Responsive UI with clean SCSS styling
+| Capa | Tecnología |
+|---|---|
+| Backend | [NestJS 12](https://docs.nestjs.com) en `/backend` · autenticación con `@nestjs/authentication` (JWT access + refresh) |
+| Base de datos | [PostgreSQL](https://www.postgresql.org) en Docker (`docker-compose.yml`) · ORM [TypeORM](https://typeorm.io) con migraciones |
+| Frontend | [Angular 22](https://angular.dev) en `/frontend` · [Tailwind CSS 4](https://tailwindcss.com) · [NgRx](https://ngrx.io) · [Chart.js + ng2-charts](https://valor-software.com/ng2-charts/) · Font Awesome Free |
 
-## Architecture
+## Estructura prevista
 
 ```
 login-app-dashboard_nestjs-angular/
-├── backend/                 # NestJS API server
-│   ├── src/
-│   │   ├── auth/           # Authentication module
-│   │   │   ├── auth.controller.ts    # POST /auth/register, /auth/login
-│   │   │   ├── auth.schemas.ts       # Zod validation schemas
-│   │   │   ├── auth.module.ts
-│   │   │   ├── credentials.service.ts
-│   │   │   ├── jwt-auth.provider.ts  # JWT bearer token provider
-│   │   │   └── tokens.controller.ts  # POST /auth/token/refresh
-│   │   ├── dashboard/      # Protected dashboard module
-│   │   │   ├── dashboard.controller.ts  # GET /dashboard
-│   │   │   └── dashboard.module.ts
-│   │   ├── users/          # Users module
-│   │   │   ├── user.ts
-│   │   │   ├── users.repository.ts   # In-memory user store
-│   │   │   └── users.module.ts
-│   │   ├── app.module.ts
-│   │   └── main.ts
-│   └── .env                # JWT secret & port config
-│
-└── frontend/               # Angular SPA
-    └── src/app/
-        ├── services/
-        │   └── auth.service.ts          # Auth API calls + token management
-        ├── guards/
-        │   └── auth.guard.ts            # Route protection
-        ├── interceptors/
-        │   └── auth.interceptor.ts      # JWT attachment to HTTP requests
-        ├── pages/
-        │   ├── login/                    # Login page component
-        │   ├── register/                 # Registration page component
-        │   └── dashboard/               # Dashboard page component
-        ├── app.routes.ts                # Route definitions
-        └── app.config.ts                # App configuration
+├── backend/           # API NestJS (puerto 3000, prefijo /api)
+├── frontend/          # SPA Angular (puerto 4200, proxy /api → :3000)
+├── specs/             # Especificaciones del proyecto (fuente de verdad)
+│   ├── 00-assumptions.md      # Suposiciones registradas
+│   ├── 01-decisions.md        # ADRs (decisiones de arquitectura)
+│   ├── 02-architecture.md     # Arquitectura general
+│   ├── 03-data-model.md       # Modelo de datos
+│   ├── 04-api-contracts.md    # Contratos de la API REST
+│   ├── 05-cross-cutting.md    # Seguridad, testing, CI, accesibilidad
+│   ├── traceability.md        # Matriz requisito → tareas
+│   └── tasks/                 # INDEX + specs por tarea (T01…T23)
+├── implementation/    # Informes didácticos de cada tarea implementada
+├── testing/           # Informes de auditoría de cada tarea testeada
+└── docker-compose.yml # PostgreSQL local (puerto 5432)
 ```
 
-## Getting Started
+## Documentación de diseño
 
-### Prerequisites
-- Node.js >= 18
-- npm
+La **fuente de verdad** del proyecto es el directorio [`specs/`](./specs):
 
-### Backend Setup
+- Orden de trabajo y estado de cada tarea → [`specs/tasks/INDEX.md`](./specs/tasks/INDEX.md)
+- Decisiones de arquitectura (ADRs) → [`specs/01-decisions.md`](./specs/01-decisions.md)
 
-```bash
-cd backend
+## Agentes OpenCode del proyecto
 
-# Install dependencies (already done)
-npm install
-
-# Start in development mode
-npm run start:dev -- --env-file .env
-```
-
-The API runs on `http://localhost:3000` by default.
-
-### Frontend Setup
-
-```bash
-cd frontend
-
-# Install dependencies (already done)
-npm install
-
-# Start dev server
-npm start
-```
-
-The Angular app runs on `http://localhost:4200`.
-
-### API Endpoints
-
-| Method | Endpoint            | Auth     | Description                |
-|--------|---------------------|----------|----------------------------|
-| POST   | `/auth/register`    | Public   | Register a new user        |
-| POST   | `/auth/login`       | Public   | Login with email/password  |
-| POST   | `/auth/token/refresh` | Public | Refresh an access token    |
-| GET    | `/dashboard`        | Required | Get dashboard data         |
-
-### Register & Login Example
-
-```bash
-# Register
-curl -X POST http://localhost:3000/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","name":"John","password":"password123"}'
-
-# Login
-curl -X POST http://localhost:3000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"password123"}'
-
-# Access dashboard (use the accessToken from login)
-curl http://localhost:3000/dashboard \
-  -H "Authorization: Bearer <your-access-token>"
-```
-
-## Configuration
-
-### Backend (.env)
-
-| Variable     | Description                    | Default |
-|-------------|--------------------------------|---------|
-| `JWT_SECRET` | Secret for signing JWT tokens  | Dev-only key (change in production!) |
-| `PORT`       | API server port                | 3000    |
-
-### Security Notes
-- **Change the JWT secret** before deploying to production
-- Passwords are hashed with **scrypt** (OWASP-recommended parameters)
-- JWT access tokens expire after **1 hour**
-- Refresh tokens enable silent token renewal
-
-## Development
-
-### Backend
-```bash
-npm run start:dev -- --env-file .env   # Dev server with watch
-npm run build                           # Production build
-npm test                                # Run unit tests
-npm run test:e2e                        # Run e2e tests
-```
-
-### Frontend
-```bash
-npm start      # Dev server (http://localhost:4200)
-npm run build  # Production build
-npm test       # Run unit tests
-```
+| Agente | Papel |
+|---|---|
+| `define-project` | Arquitecto: convierte ideas en specs (ya usado) |
+| `imp-spec` | Implementa las tareas en orden, con informe en `implementation/` |
+| `test-spec` | Audita cada tarea implementada, con informe en `testing/` |

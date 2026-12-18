@@ -6,7 +6,7 @@
 
 | ID | Título | Depende de | Tipo | Tamaño | Estado |
 |----|--------|------------|------|--------|--------|
-| T01 | Base del monorepo: limpieza, git, docker-compose, .gitignore | — | infra | S | pendiente |
+| T01 | Base del monorepo: limpieza, git, docker-compose, .gitignore | — | infra | S | hecho |
 | T02 | Backend: bootstrap, ConfigModule+Zod, prefijo /api, Helmet | T01 | infra | S | pendiente |
 | T03 | Frontend: base, Tailwind 4, Font Awesome, proxy, estilos tema | T01 | infra | M | pendiente |
 | T04 | CI: GitHub Actions (backend + frontend) | T02, T03 | infra | S | pendiente |
